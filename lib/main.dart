@@ -274,6 +274,13 @@ class _KovaHomeScreenState extends State<KovaHomeScreen> {
   }
 }
 
+class ChatMessage {
+  final String text;
+  final bool isMe;
+
+  const ChatMessage({required this.text, required this.isMe});
+}
+
 class KovaChatRoomScreen extends StatefulWidget {
   final ChatPreview chat;
   final ThemeController themeController;
@@ -290,13 +297,13 @@ class KovaChatRoomScreen extends StatefulWidget {
 
 class _KovaChatRoomScreenState extends State<KovaChatRoomScreen> {
   final TextEditingController _msgController = TextEditingController();
-  late final List> _messages;
+  late final List<ChatMessage> _messages;
 
   @override
   void initState() {
     super.initState();
     _messages = [
-      {'text': widget.chat.lastMessage, 'isMe': false},
+      ChatMessage(text: widget.chat.lastMessage, isMe: false),
     ];
   }
 
@@ -304,7 +311,7 @@ class _KovaChatRoomScreenState extends State<KovaChatRoomScreen> {
     final text = _msgController.text.trim();
     if (text.isEmpty) return;
     setState(() {
-      _messages.add({'text': text, 'isMe': true});
+      _messages.add(ChatMessage(text: text, isMe: true));
       _msgController.clear();
     });
   }
@@ -348,7 +355,7 @@ class _KovaChatRoomScreenState extends State<KovaChatRoomScreen> {
               itemCount: _messages.length,
               itemBuilder: (context, index) {
                 final msg = _messages[index];
-                final isMe = msg['isMe'] as bool;
+                final isMe = msg.isMe;
                 return Align(
                   alignment: isMe ? Alignment.centerRight : Alignment.centerLeft,
                   child: Container(
@@ -361,7 +368,7 @@ class _KovaChatRoomScreenState extends State<KovaChatRoomScreen> {
                       borderRadius: BorderRadius.circular(16),
                     ),
                     child: Text(
-                      msg['text'] as String,
+                      msg.text,
                       style: TextStyle(
                         color: isMe ? Colors.white : null,
                       ),
